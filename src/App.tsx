@@ -31,6 +31,7 @@ import {
   stepSimulation,
   toggleFault,
   toggleSensorBypass,
+  toggleTankAutoSales,
   triggerManualEsd,
   updateController,
 } from './sim/engine';
@@ -91,8 +92,9 @@ export const App: React.FC = () => {
         s = toggleFault(s, 'condensateBlowby', 'Two-Barrier Demo: LV-101 Stuck Open (LSL-101 & PSH-201 Bypassed)');
       } else {
         s = toggleSensorBypass(s, 'PSH-101');
+        s = toggleSensorBypass(s, 'PSH-102');
         s = toggleSensorBypass(s, 'PSH-104');
-        s = toggleFault(s, 'blockedExport', 'Two-Barrier Demo: Blocked Export (PSH-101 & PSH-104 Bypassed)');
+        s = toggleFault(s, 'blockedExport', 'Two-Barrier Demo: Blocked Export (PSH-101, PSH-102 & PSH-104 Bypassed)');
       }
       return s;
     });
@@ -123,9 +125,11 @@ export const App: React.FC = () => {
             <span className="kpi-lbl">Sales Gas</span>
             <span className="kpi-val mono">{state.pv.gasExportMmscfd.toFixed(1)} <small>MMSCFD</small></span>
           </div>
-          <div className="kpi-pill">
-            <span className="kpi-lbl">Condensate</span>
-            <span className="kpi-val mono">{state.pv.condExportBpd.toFixed(0)} <small>BPD</small></span>
+          <div className="kpi-pill" style={{ cursor: 'pointer' }} onClick={() => { setTab('hmi'); setSelected({ kind: 'vessel', tag: 'T-201' }); }}>
+            <span className="kpi-lbl">T-201 Tank</span>
+            <span className="kpi-val mono">
+              {state.pv.t201Level.toFixed(0)}% <small>{state.pv.condExportBpd > 50 ? `${state.pv.condExportBpd.toFixed(0)} BPD` : 'FILL'}</small>
+            </span>
           </div>
           <div className="kpi-pill">
             <span className="kpi-lbl">Prod Water</span>
@@ -299,6 +303,7 @@ export const App: React.FC = () => {
             onCommandRotating={(tag: RotatingTag, start: boolean) => setState((p) => commandRotating(p, tag, start))}
             onUpdateController={(tag: ControllerTag, patch) => setState((p) => updateController(p, tag, patch))}
             onToggleBypass={(tag: SensorTag) => setState((p) => toggleSensorBypass(p, tag))}
+            onToggleTankAutoSales={() => setState((p) => toggleTankAutoSales(p))}
             onResetSis={() => setState((p) => resetSisLatches(p))}
           />
         )}

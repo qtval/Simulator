@@ -8,7 +8,19 @@ export interface CauseEffectRow {
   description: string;
   component: string;
   voting: '1oo1' | '2oo2';
-  shutdownLevel: 'ESD-1' | 'ESD-2' | 'PSD' | 'PSD-100' | 'PSD-101' | 'PSD-102' | 'USD-K101' | 'PSD-200' | 'USD-P201' | 'PSD-300' | 'USD-P301';
+  shutdownLevel:
+    | 'ESD-1'
+    | 'ESD-2'
+    | 'PSD'
+    | 'PSD-100'
+    | 'PSD-101'
+    | 'PSD-102'
+    | 'USD-K101'
+    | 'PSD-200'
+    | 'PSD-201'
+    | 'USD-P201'
+    | 'PSD-300'
+    | 'USD-P301';
   sensorTags: SensorTag[];
   effects: Partial<Record<EffectId, MatrixAction>>;
   api14cPrimary: string;
@@ -24,12 +36,12 @@ export const EFFECT_COLUMNS: { id: EffectId; short: string; group: string; desc:
   { id: 'SDV-102', short: 'SDV-102', group: 'V-101', desc: 'V-101 Water Outlet SDV (FC)' },
   { id: 'SDV-104', short: 'SDV-104', group: 'Gas', desc: 'K-101 Suction SDV (FC)' },
   { id: 'BSDV-105', short: 'BSDV-105', group: 'Gas', desc: 'Sales Gas Export BSDV (FC)' },
-  { id: 'SDV-201', short: 'SDV-201', group: 'Cond', desc: 'Condensate Export SDV (FC)' },
+  { id: 'SDV-201', short: 'SDV-201', group: 'Cond', desc: 'T-201 LACT Condensate Sales SDV (FC)' },
   { id: 'SDV-301', short: 'SDV-301', group: 'Water', desc: 'Produced Water Disposal SDV (FC)' },
   { id: 'BDV-101', short: 'BDV-101', group: 'Blowdown', desc: 'V-101 Blowdown to Flare (FO)' },
   { id: 'BDV-104', short: 'BDV-104', group: 'Blowdown', desc: 'K-101 Loop Blowdown to Flare (FO)' },
   { id: 'K-101', short: 'K-101', group: 'Machinery', desc: 'Sales Gas Compressor Driver' },
-  { id: 'P-201', short: 'P-201', group: 'Machinery', desc: 'Condensate Export Pump' },
+  { id: 'P-201', short: 'P-201', group: 'Machinery', desc: 'T-201 Condensate LACT Sales Pump' },
   { id: 'P-301', short: 'P-301', group: 'Machinery', desc: 'Water Disposal Pump' },
   { id: 'DELUGE', short: 'DELUGE', group: 'ESS', desc: 'Facility Fire Water Deluge' },
 ];
@@ -179,7 +191,7 @@ export const CAUSE_EFFECT_MATRIX: CauseEffectRow[] = [
       'K-101': 'T',
     },
     undesirableEvent: 'Major Vessel/Piping Leak or Underpressure',
-    api14cPrimary: 'PSL-101 isolates V-101 inflow/outflow and stops K-101',
+    api14cPrimary: 'PSL-101 isolates V-101 inflow/outflow and stops K-101 (inhibited during intentional BDV blowdown)',
     api14cSecondary: 'Downstream FSV check valves + F&G gas detection',
   },
   {
@@ -270,7 +282,7 @@ export const CAUSE_EFFECT_MATRIX: CauseEffectRow[] = [
     sensorTags: ['PSH-104', 'PSL-104'],
     effects: { 'SDV-104': 'C', 'BSDV-105': 'C', 'BDV-104': 'O', 'K-101': 'T' },
     undesirableEvent: 'Compressor Overpressure / Blocked Export / Vacuum',
-    api14cPrimary: 'PSH/PSL-104 trips K-101, closes SDV-104/BSDV-105, opens BDV-104',
+    api14cPrimary: 'PSH/PSL-104 trips K-101, closes SDV-104/BSDV-105, opens BDV-104 (PSL active only when running)',
     api14cSecondary: 'PSV-104 (1480 psig) + Discharge Check FSV-104',
   },
   {
@@ -302,27 +314,53 @@ export const CAUSE_EFFECT_MATRIX: CauseEffectRow[] = [
   {
     causeId: 'LSL-201',
     tagLabel: 'LSL-201 / PSL-201',
-    description: 'V-201 Low-Low Level (≤15%) or Low Pressure',
+    description: 'V-201 Low-Low Level (≤15%) — Gas Blowby to T-201 Tank',
     component: 'V-201 Flash Drum',
     voting: '1oo1',
-    shutdownLevel: 'USD-P201',
+    shutdownLevel: 'PSD-200',
     sensorTags: ['LSL-201', 'PSL-201'],
+    effects: { 'SDV-101': 'C' },
+    undesirableEvent: '120 psig Flash Gas Blowby into Atmospheric Tank T-201',
+    api14cPrimary: 'LSL-201 isolates V-201 feed (SDV-101) & forces LV-201 Fail-Close',
+    api14cSecondary: 'T-201 Atmospheric PVRV Vent (PVSV-201) + Flame Arrester to LP Flare',
+  },
+  {
+    causeId: 'T201-HIGH',
+    tagLabel: 'LSH-202',
+    description: 'T-201 Condensate Storage Tank High-High Level (≥88%)',
+    component: 'T-201 Cond Tank',
+    voting: '1oo1',
+    shutdownLevel: 'PSD-201',
+    sensorTags: ['LSH-202'],
+    effects: { 'SDV-101': 'C' },
+    undesirableEvent: 'Atmospheric Tank Overflow / Hydrocarbon Spill (API 14C ABJ)',
+    api14cPrimary: 'LSH-202 closes upstream Condensate Outlet SDV-101 to stop tank filling',
+    api14cSecondary: 'Tank secondary containment dike + Closed drain overflow + PVSV-201',
+  },
+  {
+    causeId: 'T201-LOW',
+    tagLabel: 'LSL-202',
+    description: 'T-201 Condensate Storage Tank Low-Low Level (≤12%)',
+    component: 'T-201 Cond Tank',
+    voting: '1oo1',
+    shutdownLevel: 'USD-P201',
+    sensorTags: ['LSL-202'],
     effects: { 'SDV-201': 'C', 'P-201': 'T' },
-    undesirableEvent: 'Condensate Pump Run-Dry / Gas Blowby to Export',
-    api14cPrimary: 'LSL-201 trips P-201 & closes SDV-201',
-    api14cSecondary: 'LV-201 fail-close + Pump seal containment',
+    undesirableEvent: 'LACT Sales Pump P-201 Run-Dry / Cavitation / Seal Failure',
+    api14cPrimary: 'LSL-202 trips Sales Pump P-201 & closes LACT Export SDV-201',
+    api14cSecondary: 'Auto-Batch stop @ 35% + LAL-202 alarm @ 20% + Mechanical seal containment',
   },
   {
     causeId: 'P201-P',
     tagLabel: 'PSH/PSL-202',
-    description: 'P-201 Condensate Pump Discharge High/Low P',
+    description: 'P-201 Sales Pump Discharge High (≥360) / Low (≤150 psig)',
     component: 'P-201 Pump',
     voting: '1oo1',
     shutdownLevel: 'USD-P201',
     sensorTags: ['PSH-202', 'PSL-202'],
     effects: { 'SDV-201': 'C', 'P-201': 'T' },
-    undesirableEvent: 'Pump Blocked Discharge Overpressure or Line Leak',
-    api14cPrimary: 'PSH-202 (360 psig) / PSL-202 (150 psig) trips P-201 & closes SDV-201',
+    undesirableEvent: 'Sales Pump Blocked Discharge Overpressure or Line Leak',
+    api14cPrimary: 'PSH/PSL-202 trips P-201 & closes SDV-201 (PSL active only when P-201 running)',
     api14cSecondary: 'PSV-202 (400 psig) + Check Valve FSV-201',
   },
   {
@@ -354,14 +392,14 @@ export const CAUSE_EFFECT_MATRIX: CauseEffectRow[] = [
   {
     causeId: 'P301-P',
     tagLabel: 'PSH/PSL-302',
-    description: 'P-301 Water Pump Discharge High/Low P',
+    description: 'P-301 Water Pump Discharge High (≥450) / Low (≤180 psig)',
     component: 'P-301 Pump',
     voting: '1oo1',
     shutdownLevel: 'USD-P301',
     sensorTags: ['PSH-302', 'PSL-302'],
     effects: { 'SDV-301': 'C', 'P-301': 'T' },
     undesirableEvent: 'Water Injection Pump Blocked Discharge or Rupture',
-    api14cPrimary: 'PSH-302 (450 psig) / PSL-302 (180 psig) trips P-301 & closes SDV-301',
+    api14cPrimary: 'PSH/PSL-302 trips P-301 & closes SDV-301 (PSL active only when P-301 running)',
     api14cSecondary: 'PSV-302 (500 psig) + Check Valve FSV-301',
   },
   {

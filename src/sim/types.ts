@@ -26,6 +26,7 @@ export type ControllerTag =
   | 'PIC-201'
   | 'LIC-201'
   | 'TIC-201'
+  | 'FCV-201'
   | 'PIC-301'
   | 'LIC-301';
 
@@ -53,6 +54,8 @@ export type SensorTag =
   | 'LSH-201'
   | 'LSL-201'
   | 'TSH-201'
+  | 'LSH-202'
+  | 'LSL-202'
   | 'PSH-202'
   | 'PSL-202'
   | 'PSH-301'
@@ -87,6 +90,8 @@ export type CauseId =
   | 'K101-MECH'
   | 'V201-HIGH'
   | 'LSL-201'
+  | 'T201-HIGH'
+  | 'T201-LOW'
   | 'P201-P'
   | 'V301-HIGH'
   | 'V301-OUT'
@@ -105,13 +110,14 @@ export type FaultId =
   | 'gasLeakConfirmed'
   | 'fireTse'
   | 'lubeOilFail'
-  | 'hydrateCooling';
+  | 'hydrateCooling'
+  | 'tankOverflowTest';
 
 export type SelectableItem =
   | { kind: 'valve'; tag: ValveTag }
   | { kind: 'controller'; tag: ControllerTag }
   | { kind: 'rotating'; tag: RotatingTag }
-  | { kind: 'vessel'; tag: 'V-101' | 'V-102' | 'V-201' | 'V-301' | 'V-401' }
+  | { kind: 'vessel'; tag: 'V-101' | 'V-102' | 'V-201' | 'T-201' | 'V-301' | 'V-401' }
   | { kind: 'sensor'; tag: SensorTag }
   | { kind: 'psv'; tag: PsvTag };
 
@@ -159,7 +165,7 @@ export interface PidController {
   kp: number;
   ki: number;
   integral: number;
-  directActing: boolean; // true: higher PV -> higher OP (e.g., dump valve / backpressure)
+  directActing: boolean;
   failSafe: 'FC' | 'FO';
   stuckAt: number | null;
 }
@@ -218,6 +224,7 @@ export interface TrendPoint {
   v101Cond: number;
   v101Water: number;
   v201P: number;
+  t201Lvl: number;
   v301P: number;
   k101DischP: number;
   k101Temp: number;
@@ -246,12 +253,19 @@ export interface ProcessVars {
   k101Vibration: number;
   k101LubeOilP: number;
   gasExportMmscfd: number;
-  // Area 200
+  // Area 200 — Condensate Flash Drum V-201 + Atmospheric Storage Tank T-201 + LACT Sales
   v201Pressure: number;
   v201Level: number;
   v201Temp: number;
+  v201ToTankBpd: number;
+  t201Level: number; // 0..100 %
+  t201VolumeBbl: number; // 0..5000 BBL
+  t201CapacityBbl: number; // 5000 BBL
+  t201PressurePsig: number; // ~0.4 psig blanketed atmospheric
+  t201AutoSales: boolean; // Auto batch sales: starts @ 65%, stops @ 35%
   p201DischP: number;
-  condExportBpd: number;
+  condExportBpd: number; // LACT Sales rate from T-201
+  condSoldTotalBbl: number; // Cumulative LACT Sales totalizer
   condGasBlowbyRate: number;
   // Area 300
   v301Pressure: number;
@@ -274,7 +288,7 @@ export interface ProcessVars {
 }
 
 export interface SimState {
-  simTime: number; // seconds
+  simTime: number;
   paused: boolean;
   speed: 1 | 2 | 5;
   esd1Active: boolean;

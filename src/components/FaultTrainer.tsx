@@ -86,6 +86,13 @@ const FAULT_SCENARIOS: {
     description: 'Severe choke expansion cools V-101 gas/water below hydrate formation threshold.',
     expected: 'Low temp warning @ 55°F → TSL-101 (≤40°F) closes Train Inlet SDV-010.',
   },
+  {
+    id: 'tankOverflowTest',
+    title: '10. Condensate Tank Sales Lockout / Overflow Test (T-201)',
+    area: 'Area 200 Tank',
+    description: 'Locks out LACT sales pump P-201 and speeds up tank filling so T-201 approaches atmospheric overflow limits.',
+    expected: 'T-201 climbs past 78% (LAH-202 P2 Alarm) → LSH-202 (≥88%) closes upstream SDV-101 per API 14C ABJ tank protection.',
+  },
 ];
 
 export const FaultTrainer: React.FC<FaultTrainerProps> = ({

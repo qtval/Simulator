@@ -109,16 +109,17 @@ export const TrendsAndAlarms: React.FC<TrendsAndAlarmsProps> = ({ state, onAckSi
         />
 
         <MultiTrendChart
-          title="V-101 3-Phase Separator Liquid Levels"
+          title="V-101 Separator & T-201 Condensate Tank Levels"
           unit="%"
           data={state.trends}
           min={0}
           max={100}
           series={[
-            { key: 'v101Cond', label: 'Condensate', color: '#ffb74d' },
-            { key: 'v101Water', label: 'Water Interface', color: '#4fc3f7' },
+            { key: 'v101Cond', label: 'V-101 Cond', color: '#ffb74d' },
+            { key: 'v101Water', label: 'V-101 Water', color: '#4fc3f7' },
+            { key: 't201Lvl', label: 'T-201 Tank', color: '#aed581' },
           ]}
-          tripLine={{ value: 85, label: 'LSH-101/102' }}
+          tripLine={{ value: 88, label: 'LSH-202 Tank' }}
         />
 
         <MultiTrendChart

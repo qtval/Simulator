@@ -12,6 +12,7 @@ interface FaceplateDrawerProps {
   onCommandRotating: (tag: RotatingTag, start: boolean) => void;
   onUpdateController: (tag: ControllerTag, patch: { mode?: 'AUTO' | 'MAN'; sp?: number; op?: number }) => void;
   onToggleBypass: (tag: SensorTag) => void;
+  onToggleTankAutoSales: () => void;
   onResetSis: () => void;
 }
 
@@ -40,6 +41,7 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
   onCommandRotating,
   onUpdateController,
   onToggleBypass,
+  onToggleTankAutoSales,
   onResetSis,
 }) => {
   if (!selected) {
@@ -101,10 +103,12 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
           <div className="fp-card">
             <div style={{ fontWeight: 700, fontSize: 12 }}>Quick Equipment Access</div>
             <div className="sensor-grid">
-              {(['V-101', 'V-102', 'V-201', 'V-301', 'V-401'] as const).map((v) => (
+              {(['V-101', 'V-102', 'V-201', 'T-201', 'V-301', 'V-401'] as const).map((v) => (
                 <button key={v} className="sensor-btn" onClick={() => onSelect({ kind: 'vessel', tag: v })}>
                   <span className="mono" style={{ fontWeight: 800, fontSize: 11.5 }}>{v}</span>
-                  <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Vessel Overview</span>
+                  <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>
+                    {v === 'T-201' ? `${state.pv.t201Level.toFixed(0)}% (${state.pv.t201VolumeBbl.toFixed(0)} BBL)` : 'Vessel Overview'}
+                  </span>
                 </button>
               ))}
               {(['K-101', 'P-201', 'P-301'] as const).map((r) => (
@@ -485,7 +489,8 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
   const vesselSpecs: Record<typeof vesselTag, { name: string; mawp: string; service: string }> = {
     'V-101': { name: 'HP 3-Phase Production Separator', mawp: '1,440 psig @ 200°F', service: 'Bulk Gas / Condensate / Produced Water Separation (API 12J)' },
     'V-102': { name: 'Gas Suction Scrubber', mawp: '1,440 psig @ 200°F', service: 'Mist & Liquid Knock-Out upstream of K-101 Compressor' },
-    'V-201': { name: 'LP Condensate Flash / Stabilizer', mawp: '250 psig @ 250°F', service: 'Light-end degassing & RVP stabilization (<10 psia)' },
+    'V-201': { name: 'LP Condensate Flash / Stabilizer', mawp: '250 psig @ 250°F', service: 'Light-end degassing & RVP stabilization (<10 psia) feeding T-201' },
+    'T-201': { name: 'Atmospheric Condensate Storage Tank', mawp: 'Atmospheric (ABJ, 5,000 BBL)', service: 'Fills slowly from V-201; LACT condensate sales pumped via P-201' },
     'V-301': { name: 'Produced Water Degasser & Skim', mawp: '75 psig @ 180°F', service: 'Dissolved gas removal & EPA Oil-in-Water skimming (≤29 mg/L)' },
     'V-401': { name: 'Flare Knock-Out Drum', mawp: '100 psig @ 250°F', service: 'Captures liquid droplets ahead of FL-401 Flare Stack (API 521)' },
   };
@@ -505,6 +510,46 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
           <div className="fp-row"><span className="fp-label">Design MAWP</span><span className="mono" style={{ fontWeight: 700 }}>{spec.mawp}</span></div>
           <div className="fp-label">{spec.service}</div>
         </div>
+
+        {vesselTag === 'T-201' && (
+          <div className="fp-card">
+            <div className="fp-row">
+              <span style={{ fontWeight: 700 }}>Tank Inventory &amp; LACT Sales</span>
+              <span className={`status-pill ${state.rotating['P-201'].running ? 'bypass' : 'ok'}`}>
+                {state.rotating['P-201'].running ? 'SELLING' : 'FILLING'}
+              </span>
+            </div>
+            <div className="fp-bigval mono">
+              {state.pv.t201Level.toFixed(1)}%{' '}
+              <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                ({state.pv.t201VolumeBbl.toFixed(0)} / {state.pv.t201CapacityBbl} BBL)
+              </span>
+            </div>
+            <Sparkline values={state.trends.map((pt) => pt.t201Lvl)} min={0} max={100} sp={65} />
+            <div className="fp-row"><span className="fp-label">Inflow from V-201</span><span className="mono">{state.pv.v201ToTankBpd.toFixed(0)} BPD</span></div>
+            <div className="fp-row"><span className="fp-label">LACT Sales Outflow (P-201)</span><span className="mono" style={{ fontWeight: 700 }}>{state.pv.condExportBpd.toFixed(0)} BPD</span></div>
+            <div className="fp-row"><span className="fp-label">Cumulative Sales Totalizer</span><span className="mono">{Math.round(state.pv.condSoldTotalBbl).toLocaleString()} BBL</span></div>
+            <div className="fp-row"><span className="fp-label">Blanket Pressure (PVSV-201)</span><span className="mono">{state.pv.t201PressurePsig.toFixed(2)} psig</span></div>
+
+            <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+              <button
+                className={`btn ${state.rotating['P-201'].running ? 'active' : ''}`}
+                style={{ flex: 1, justifyContent: 'center' }}
+                disabled={state.rotating['P-201'].sisTripped}
+                onClick={() => onCommandRotating('P-201', !state.rotating['P-201'].running)}
+              >
+                <Power size={13} /> {state.rotating['P-201'].running ? 'STOP SALES (P-201)' : 'START SALES (P-201)'}
+              </button>
+            </div>
+            <button
+              className={`btn ${state.pv.t201AutoSales ? 'active' : ''}`}
+              style={{ justifyContent: 'center' }}
+              onClick={onToggleTankAutoSales}
+            >
+              Auto-Batch Sales (65%→35%): {state.pv.t201AutoSales ? 'ON' : 'OFF (Manual)'}
+            </button>
+          </div>
+        )}
 
         {vesselCtrls.length > 0 && (
           <div className="fp-card">

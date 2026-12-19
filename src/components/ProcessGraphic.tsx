@@ -301,7 +301,10 @@ export const ProcessGraphic: React.FC<ProcessGraphicProps> = ({ state, selected,
             <rect x="690" y="135" width="54" height="118" rx="22" />
           </clipPath>
           <clipPath id="v201Clip">
-            <rect x="490" y="420" width="165" height="74" rx="32" />
+            <rect x="444" y="422" width="124" height="66" rx="28" />
+          </clipPath>
+          <clipPath id="t201Clip">
+            <rect x="678" y="414" width="92" height="80" />
           </clipPath>
           <clipPath id="v301Clip">
             <rect x="490" y="590" width="165" height="74" rx="32" />
@@ -323,7 +326,7 @@ export const ProcessGraphic: React.FC<ProcessGraphicProps> = ({ state, selected,
           <text x="294" y="33" fontSize="10" fontWeight="700" fill="var(--text-muted)" className="mono">AREA 100 · HP 3-PHASE SEPARATION, SCRUBBING & SALES GAS COMPRESSION</text>
 
           <rect x="282" y="362" width="874" height="172" rx="5" fill="none" stroke="var(--border-subtle)" strokeDasharray="4 4" />
-          <text x="294" y="379" fontSize="10" fontWeight="700" fill="var(--text-muted)" className="mono">AREA 200 · CONDENSATE FLASH STABILIZATION & EXPORT (120 PSIG)</text>
+          <text x="294" y="379" fontSize="10" fontWeight="700" fill="var(--text-muted)" className="mono">AREA 200 · CONDENSATE STABILIZATION (V-201), STORAGE TANK (T-201) &amp; LACT SALES</text>
 
           <rect x="282" y="544" width="874" height="190" rx="5" fill="none" stroke="var(--border-subtle)" strokeDasharray="4 4" />
           <text x="294" y="561" fontSize="10" fontWeight="700" fill="var(--text-muted)" className="mono">AREA 300 · PRODUCED WATER DEGASSING, OIW MONITORING & DISPOSAL (25 PSIG)</text>
@@ -356,18 +359,18 @@ export const ProcessGraphic: React.FC<ProcessGraphicProps> = ({ state, selected,
         <path d="M 980 162 L 980 238 L 855 238 L 855 162" fill="none" stroke="var(--pipe-gas)" strokeWidth="2.5" strokeDasharray="4 3" />
 
         {/* V-102 Scrubber Drain to V-201 */}
-        <path d="M 717 253 L 717 315 L 448 315 L 448 456" fill="none" stroke="var(--pipe-cond)" strokeWidth="2.2" />
+        <path d="M 717 253 L 717 315 L 462 315 L 462 422" fill="none" stroke="var(--pipe-cond)" strokeWidth="2.2" />
 
         {/* V-101 Condensate Outlet -> SDV-101 -> LV-101 -> V-201 */}
         <path
-          d="M 500 296 L 500 326 L 340 326 L 340 456 L 490 456"
+          d="M 500 296 L 500 326 L 318 326 L 318 456 L 444 456"
           fill="none"
           stroke={pv.condGasBlowbyRate > 1 ? 'var(--alm-p1)' : condActive ? 'var(--pipe-cond)' : 'var(--pipe-inactive)'}
           strokeWidth={pv.condGasBlowbyRate > 1 ? 5 : 3.5}
         />
         {(condActive || pv.condGasBlowbyRate > 1) && (
           <path
-            d="M 500 296 L 500 326 L 340 326 L 340 456 L 490 456"
+            d="M 500 296 L 500 326 L 318 326 L 318 456 L 444 456"
             fill="none"
             stroke={pv.condGasBlowbyRate > 1 ? '#fff' : '#ffe0a3'}
             strokeOpacity="0.5"
@@ -376,8 +379,17 @@ export const ProcessGraphic: React.FC<ProcessGraphicProps> = ({ state, selected,
           />
         )}
 
-        {/* V-201 -> LV-201 -> P-201 -> SDV-201 -> Condensate Export */}
-        <path d="M 655 462 L 1148 462" fill="none" stroke={pv.condExportBpd > 50 ? 'var(--pipe-cond)' : 'var(--pipe-inactive)'} strokeWidth="3.5" />
+        {/* V-201 -> LV-201 -> T-201 Condensate Storage Tank */}
+        <path d="M 568 456 L 678 456" fill="none" stroke={pv.v201ToTankBpd > 50 ? 'var(--pipe-cond)' : 'var(--pipe-inactive)'} strokeWidth="3.5" />
+        {pv.v201ToTankBpd > 50 && (
+          <path d="M 568 456 L 678 456" fill="none" stroke="#ffe0a3" strokeOpacity="0.5" strokeWidth="1.5" className="pipe-flow-anim" />
+        )}
+
+        {/* T-201 -> P-201 Sales Pump -> FCV-201 -> SDV-201 -> LACT Condensate Sales */}
+        <path d="M 770 462 L 1024 462" fill="none" stroke={pv.condExportBpd > 50 ? 'var(--pipe-cond)' : 'var(--pipe-inactive)'} strokeWidth="3.5" />
+        {pv.condExportBpd > 50 && (
+          <path d="M 770 462 L 1024 462" fill="none" stroke="#ffe0a3" strokeOpacity="0.6" strokeWidth="1.6" className="pipe-flow-anim" />
+        )}
 
         {/* V-101 Water Outlet -> SDV-102 -> LV-102 -> V-301 */}
         <path
@@ -410,8 +422,8 @@ export const ProcessGraphic: React.FC<ProcessGraphicProps> = ({ state, selected,
         />
         {/* BDV-104 tie-in to flare header */}
         <path d="M 920 132 L 920 72" fill="none" stroke={valves['BDV-104'].pos > 5 ? 'var(--alm-p2)' : 'var(--pipe-flare)'} strokeWidth="2.2" strokeDasharray="5 3" />
-        {/* V-201 flash gas PV-201 to flare header */}
-        <path d="M 590 420 L 590 398 L 1196 398" fill="none" stroke="var(--pipe-flare)" strokeWidth="2" strokeDasharray="5 3" />
+        {/* V-201 flash gas PV-201 + T-201 PVSV vent to flare header */}
+        <path d="M 532 422 L 532 396 L 1196 396" fill="none" stroke="var(--pipe-flare)" strokeWidth="2" strokeDasharray="5 3" />
         {/* V-301 degasser gas PV-301 to flare header */}
         <path d="M 590 590 L 590 568 L 1196 568 L 1196 484" fill="none" stroke="var(--pipe-flare)" strokeWidth="2" strokeDasharray="5 3" />
         {/* V-401 to Flare Stack FL-401 */}
@@ -698,51 +710,52 @@ export const ProcessGraphic: React.FC<ProcessGraphicProps> = ({ state, selected,
           {pv.gasExportMmscfd.toFixed(1)} MMSCFD
         </text>
 
-        {/* ================= AREA 200: CONDENSATE FLASH DRUM V-201 & P-201 ================= */}
-        <ValveSymbol x={386} y={456} tag="SDV-101" state={state} selected={isSelected('valve', 'SDV-101')} onClick={() => onSelect({ kind: 'valve', tag: 'SDV-101' })} />
-        <ControlValveSymbol x={448} y={456} ctrlTag="LIC-101" state={state} selected={isSelected('controller', 'LIC-101')} onClick={() => onSelect({ kind: 'controller', tag: 'LIC-101' })} />
+        {/* ================= AREA 200: V-201 FLASH DRUM -> T-201 STORAGE TANK -> P-201 LACT SALES ================= */}
+        <ValveSymbol x={352} y={456} tag="SDV-101" state={state} selected={isSelected('valve', 'SDV-101')} onClick={() => onSelect({ kind: 'valve', tag: 'SDV-101' })} />
+        <ControlValveSymbol x={406} y={456} ctrlTag="LIC-101" state={state} selected={isSelected('controller', 'LIC-101')} onClick={() => onSelect({ kind: 'controller', tag: 'LIC-101' })} />
         {pv.condGasBlowbyRate > 1 && (
-          <text x="415" y="424" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--alm-p1)" className="mono flash-p1">
+          <text x="382" y="424" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--alm-p1)" className="mono flash-p1">
             GAS BLOWBY!
           </text>
         )}
 
+        {/* V-201 LP Condensate Flash / Stabilizer Drum */}
         <g className="svg-clickable" onClick={() => onSelect({ kind: 'vessel', tag: 'V-201' })}>
           <rect
-            x="490"
-            y="420"
-            width="165"
-            height="74"
-            rx="32"
+            x="444"
+            y="422"
+            width="124"
+            height="66"
+            rx="28"
             fill="var(--vessel-fill)"
             stroke={isSelected('vessel', 'V-201') ? 'var(--alm-p4)' : 'var(--vessel-stroke)'}
             strokeWidth={isSelected('vessel', 'V-201') ? 2.5 : 2}
           />
           <g clipPath="url(#v201Clip)">
             <rect
-              x="490"
-              y={494 - (pv.v201Level / 100) * 62}
-              width="165"
-              height={(pv.v201Level / 100) * 62}
+              x="444"
+              y={488 - (pv.v201Level / 100) * 56}
+              width="124"
+              height={(pv.v201Level / 100) * 56}
               fill="var(--liquid-cond)"
               opacity="0.9"
             />
           </g>
-          <text x="572" y="445" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="var(--text-primary)" className="mono">V-201 · COND FLASH</text>
-          <text x="572" y="458" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)" className="mono">MAWP 250 · {pv.v201Temp.toFixed(0)}°F</text>
-          <text x="572" y="484" textAnchor="middle" fontSize="9" fontWeight="700" fill="#fff0d4" className="mono">LVL {pv.v201Level.toFixed(0)}%</text>
+          <text x="506" y="445" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--text-primary)" className="mono">V-201 FLASH</text>
+          <text x="506" y="458" textAnchor="middle" fontSize="8" fill="var(--text-secondary)" className="mono">120 psig · {pv.v201Temp.toFixed(0)}°F</text>
+          <text x="506" y="479" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#fff0d4" className="mono">LVL {pv.v201Level.toFixed(0)}%</text>
         </g>
 
-        <PsvSymbol x={534} y={412} tag="PSV-201" state={state} selected={isSelected('psv', 'PSV-201')} onClick={() => onSelect({ kind: 'psv', tag: 'PSV-201' })} />
-        <ControlValveSymbol x={645} y={398} ctrlTag="PIC-201" state={state} selected={isSelected('controller', 'PIC-201')} onClick={() => onSelect({ kind: 'controller', tag: 'PIC-201' })} />
-        <ControlValveSymbol x={718} y={462} ctrlTag="LIC-201" state={state} selected={isSelected('controller', 'LIC-201')} onClick={() => onSelect({ kind: 'controller', tag: 'LIC-201' })} />
+        <PsvSymbol x={492} y={414} tag="PSV-201" state={state} selected={isSelected('psv', 'PSV-201')} onClick={() => onSelect({ kind: 'psv', tag: 'PSV-201' })} />
+        <ControlValveSymbol x={582} y={396} ctrlTag="PIC-201" state={state} selected={isSelected('controller', 'PIC-201')} onClick={() => onSelect({ kind: 'controller', tag: 'PIC-201' })} />
+        <ControlValveSymbol x={622} y={456} ctrlTag="LIC-201" state={state} selected={isSelected('controller', 'LIC-201')} onClick={() => onSelect({ kind: 'controller', tag: 'LIC-201' })} />
 
-        {/* V-201 MAIs */}
+        {/* V-201 Pressure MAI & SIS Pills */}
         <MaiBar
-          x={682}
-          y={492}
-          w={96}
-          label="PIC-201 (P)"
+          x={574}
+          y={494}
+          w={92}
+          label="PIC-201"
           value={pv.v201Pressure}
           unit="psig"
           min={0}
@@ -755,32 +768,103 @@ export const ProcessGraphic: React.FC<ProcessGraphicProps> = ({ state, selected,
           selected={isSelected('controller', 'PIC-201')}
           onClick={() => onSelect({ kind: 'controller', tag: 'PIC-201' })}
         />
-        <SensorPill x={492} y={504} tag="PSH-201" state={state} selected={isSelected('sensor', 'PSH-201')} onClick={() => onSelect({ kind: 'sensor', tag: 'PSH-201' })} />
-        <SensorPill x={552} y={504} tag="LSH-201" state={state} selected={isSelected('sensor', 'LSH-201')} onClick={() => onSelect({ kind: 'sensor', tag: 'LSH-201' })} />
-        <SensorPill x={612} y={504} tag="LSL-201" state={state} selected={isSelected('sensor', 'LSL-201')} onClick={() => onSelect({ kind: 'sensor', tag: 'LSL-201' })} />
+        <SensorPill x={448} y={498} tag="PSH-201" state={state} selected={isSelected('sensor', 'PSH-201')} onClick={() => onSelect({ kind: 'sensor', tag: 'PSH-201' })} />
+        <SensorPill x={508} y={498} tag="LSL-201" state={state} selected={isSelected('sensor', 'LSL-201')} onClick={() => onSelect({ kind: 'sensor', tag: 'LSL-201' })} />
 
-        {/* P-201 Condensate Export Pump */}
-        <g className="svg-clickable" onClick={() => onSelect({ kind: 'rotating', tag: 'P-201' })} transform="translate(838,462)">
+        {/* T-201 ATMOSPHERIC CONDENSATE STORAGE TANK (API 14C Class ABJ, 5,000 BBL) */}
+        <g className="svg-clickable" onClick={() => onSelect({ kind: 'vessel', tag: 'T-201' })}>
+          {/* Cone Roof */}
+          <polygon
+            points="676,414 724,398 772,414"
+            fill="var(--bg-elevated)"
+            stroke={isSelected('vessel', 'T-201') ? 'var(--alm-p4)' : 'var(--vessel-stroke)'}
+            strokeWidth={isSelected('vessel', 'T-201') ? 2.4 : 1.8}
+          />
+          {/* Cylindrical Tank Body */}
+          <rect
+            x="678"
+            y="414"
+            width="92"
+            height="80"
+            fill="var(--vessel-fill)"
+            stroke={
+              sensors['LSH-202'].latched || sensors['LSL-202'].latched
+                ? 'var(--alm-p1)'
+                : isSelected('vessel', 'T-201')
+                  ? 'var(--alm-p4)'
+                  : 'var(--vessel-stroke)'
+            }
+            strokeWidth={isSelected('vessel', 'T-201') || sensors['LSH-202'].latched ? 2.4 : 2}
+          />
+          {/* Live Slowly Filling / Draining Condensate Level */}
+          <g clipPath="url(#t201Clip)">
+            <rect
+              x="678"
+              y={494 - (pv.t201Level / 100) * 78}
+              width="92"
+              height={(pv.t201Level / 100) * 78}
+              fill="var(--liquid-cond)"
+              opacity="0.92"
+            />
+            {/* High-High (88%) & Low-Low (12%) Trip Marks on Tank Sightglass */}
+            <line x1="678" y1={494 - 0.88 * 78} x2="688" y2={494 - 0.88 * 78} stroke="var(--alm-p1)" strokeWidth="1.5" />
+            <line x1="678" y1={494 - 0.12 * 78} x2="688" y2={494 - 0.12 * 78} stroke="var(--alm-p1)" strokeWidth="1.5" />
+          </g>
+          <text x="724" y="431" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--text-primary)" className="mono">T-201 TANK</text>
+          <text x="724" y="443" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)" className="mono">ABJ · 5000 BBL</text>
+          <text x="724" y="468" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fff4df" className="mono">
+            {pv.t201Level.toFixed(1)}%
+          </text>
+          <text x="724" y="480" textAnchor="middle" fontSize="8" fontWeight="700" fill="#ffe8be" className="mono">
+            {pv.t201VolumeBbl.toFixed(0)} BBL
+          </text>
+          <text x="724" y="490" textAnchor="middle" fontSize="7.2" fontWeight="700" fill={rotating['P-201'].running ? 'var(--alm-p4)' : 'var(--text-secondary)'} className="mono">
+            {rotating['P-201'].running ? '▼ SELLING' : pv.v201ToTankBpd > 50 ? '▲ FILLING' : 'HOLD'}
+          </text>
+          {/* PVSV Vent label */}
+          <text x="724" y="392" textAnchor="middle" fontSize="7.5" fill="var(--text-muted)" className="mono">PVSV-201</text>
+        </g>
+        <SensorPill x={672} y={502} tag="LSH-202" state={state} selected={isSelected('sensor', 'LSH-202')} onClick={() => onSelect({ kind: 'sensor', tag: 'LSH-202' })} />
+        <SensorPill x={730} y={502} tag="LSL-202" state={state} selected={isSelected('sensor', 'LSL-202')} onClick={() => onSelect({ kind: 'sensor', tag: 'LSL-202' })} />
+
+        {/* P-201 Condensate LACT Sales Pump (pumping FROM T-201) */}
+        <g className="svg-clickable" onClick={() => onSelect({ kind: 'rotating', tag: 'P-201' })} transform="translate(826,462)">
           <circle
             cx="0"
             cy="0"
-            r="20"
+            r="19"
             fill={rotating['P-201'].running ? 'var(--equip-run)' : 'var(--equip-stop)'}
             stroke={rotating['P-201'].sisTripped ? 'var(--alm-p1)' : isSelected('rotating', 'P-201') ? 'var(--alm-p4)' : 'var(--equip-stroke)'}
             strokeWidth={rotating['P-201'].sisTripped ? 2.5 : 2}
           />
-          <polygon points="-7,-9 11,0 -7,9" fill={rotating['P-201'].running ? '#1d2733' : 'var(--text-secondary)'} />
-          <text x="0" y="-25" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--text-primary)" className="mono">P-201</text>
-          <text x="0" y="32" textAnchor="middle" fontSize="8.5" fontWeight="700" fill={rotating['P-201'].sisTripped ? 'var(--alm-p1)' : 'var(--text-secondary)'} className="mono">
-            {rotating['P-201'].sisTripped ? 'TRIP' : `${pv.p201DischP.toFixed(0)} psig`}
+          <polygon points="-7,-8 10,0 -7,8" fill={rotating['P-201'].running ? '#1d2733' : 'var(--text-secondary)'} />
+          <text x="0" y="-24" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--text-primary)" className="mono">P-201</text>
+          <text x="0" y="31" textAnchor="middle" fontSize="8" fontWeight="700" fill={rotating['P-201'].sisTripped ? 'var(--alm-p1)' : 'var(--text-secondary)'} className="mono">
+            {rotating['P-201'].sisTripped ? 'TRIP' : rotating['P-201'].running ? `${pv.p201DischP.toFixed(0)} psig` : 'STBY'}
           </text>
         </g>
-        <ValveSymbol x={946} y={462} tag="SDV-201" state={state} selected={isSelected('valve', 'SDV-201')} onClick={() => onSelect({ kind: 'valve', tag: 'SDV-201' })} />
-        <rect x="1032" y="444" width="110" height="36" rx="3" fill="var(--bg-panel)" stroke="var(--border-strong)" />
-        <text x="1087" y="458" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--text-secondary)" className="mono">COND EXPORT FT-201</text>
-        <text x="1087" y="473" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="var(--text-primary)" className="mono">
-          {pv.condExportBpd.toFixed(0)} BPD
-        </text>
+        <ControlValveSymbol x={892} y={462} ctrlTag="FCV-201" state={state} selected={isSelected('controller', 'FCV-201')} onClick={() => onSelect({ kind: 'controller', tag: 'FCV-201' })} />
+        <ValveSymbol x={962} y={462} tag="SDV-201" state={state} selected={isSelected('valve', 'SDV-201')} onClick={() => onSelect({ kind: 'valve', tag: 'SDV-201' })} />
+
+        {/* LACT Condensate Sales Meter & Cumulative Totalizer */}
+        <g className="svg-clickable" onClick={() => onSelect({ kind: 'vessel', tag: 'T-201' })}>
+          <rect
+            x="1022"
+            y="436"
+            width="124"
+            height="52"
+            rx="3"
+            fill="var(--bg-panel)"
+            stroke={pv.condExportBpd > 50 ? 'var(--alm-p4)' : 'var(--border-strong)'}
+          />
+          <text x="1084" y="450" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--text-secondary)" className="mono">LACT SALES FT-201</text>
+          <text x="1084" y="466" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="var(--text-primary)" className="mono">
+            {pv.condExportBpd.toFixed(0)} BPD
+          </text>
+          <text x="1084" y="480" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)" className="mono">
+            SOLD: {Math.round(pv.condSoldTotalBbl).toLocaleString()} BBL
+          </text>
+        </g>
 
         {/* ================= AREA 300: PRODUCED WATER V-301 & P-301 ================= */}
         <ValveSymbol x={372} y={628} tag="SDV-102" state={state} selected={isSelected('valve', 'SDV-102')} onClick={() => onSelect({ kind: 'valve', tag: 'SDV-102' })} />
