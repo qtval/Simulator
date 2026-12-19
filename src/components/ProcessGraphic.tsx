@@ -5,6 +5,7 @@ interface ProcessGraphicProps {
   state: SimState;
   selected: SelectableItem | null;
   zoom: 1 | 1.45 | 2;
+  showLegend: boolean;
   onSelect: (item: SelectableItem) => void;
 }
 
@@ -258,7 +259,7 @@ const SensorPill: React.FC<{
   );
 };
 
-export const ProcessGraphic: React.FC<ProcessGraphicProps> = ({ state, selected, zoom, onSelect }) => {
+export const ProcessGraphic: React.FC<ProcessGraphicProps> = ({ state, selected, zoom, showLegend, onSelect }) => {
   const { pv, valves, rotating, controllers, sensors } = state;
 
   const isSelected = (kind: SelectableItem['kind'], tag: string) =>
@@ -1086,45 +1087,49 @@ export const ProcessGraphic: React.FC<ProcessGraphicProps> = ({ state, selected,
           </text>
         </g>
 
-        {/* PSV Legend note in bottom-left */}
-        <g transform="translate(18,366)">
-          <rect x="0" y="0" width="252" height="366" rx="5" fill="var(--bg-panel)" stroke="var(--border-subtle)" />
-          <text x="12" y="20" fontSize="10" fontWeight="800" fill="var(--text-primary)" className="mono">ISA-101 / API 14C LEGEND</text>
-          <line x1="12" y1="27" x2="240" y2="27" stroke="var(--border-subtle)" />
+        {/* Compact ISA-101 / API 14C Legend (toggleable) */}
+        {showLegend && (
+          <g transform="translate(18,366)">
+            <rect x="0" y="0" width="250" height="174" rx="5" fill="var(--bg-panel)" stroke="var(--border-subtle)" />
+            <text x="10" y="16" fontSize="9" fontWeight="800" fill="var(--text-primary)" className="mono">ISA-101 / API 14C LEGEND</text>
+            <line x1="10" y1="22" x2="240" y2="22" stroke="var(--border-subtle)" />
 
-          <text x="12" y="46" fontSize="9.5" fontWeight="700" fill="var(--text-secondary)">Equipment States (Color-Blind Safe)</text>
-          <rect x="12" y="54" width="14" height="10" fill="var(--equip-run)" stroke="var(--equip-stroke)" />
-          <text x="32" y="63" fontSize="9.5" fill="var(--text-primary)">Open Valve / Running Equipment</text>
-          <rect x="12" y="70" width="14" height="10" fill="var(--equip-stop)" stroke="var(--equip-stroke)" />
-          <text x="32" y="79" fontSize="9.5" fill="var(--text-primary)">Closed Valve / Stopped Equipment</text>
+            {/* Equipment States */}
+            <rect x="10" y="30" width="11" height="8" fill="var(--equip-run)" stroke="var(--equip-stroke)" />
+            <text x="25" y="37" fontSize="8.5" fill="var(--text-primary)">Open / Run</text>
+            <rect x="115" y="30" width="11" height="8" fill="var(--equip-stop)" stroke="var(--equip-stroke)" />
+            <text x="130" y="37" fontSize="8.5" fill="var(--text-primary)">Closed / Stop</text>
 
-          <text x="12" y="102" fontSize="9.5" fontWeight="700" fill="var(--text-secondary)">ISA-18.2 Alarm Priorities</text>
-          <rect x="12" y="110" width="10" height="10" fill="var(--alm-p1)" />
-          <text x="28" y="119" fontSize="9.5" fill="var(--text-primary)">P1 Critical — SIS Trip / PSV / ESD</text>
-          <polygon points="17,127 22,137 12,137" fill="var(--alm-p2)" />
-          <text x="28" y="136" fontSize="9.5" fill="var(--text-primary)">P2 High — Pre-Trip / EPA Warning</text>
-          <polygon points="17,144 22,149 17,154 12,149" fill="var(--alm-p3)" />
-          <text x="28" y="153" fontSize="9.5" fill="var(--text-primary)">P3 Medium — Process Deviation</text>
-          <circle cx="17" cy="166" r="5" fill="var(--alm-p4)" />
-          <text x="28" y="170" fontSize="9.5" fill="var(--text-primary)">P4 Advisory — MOS Bypass Active</text>
+            {/* ISA-18.2 Alarms */}
+            <rect x="10" y="48" width="8" height="8" fill="var(--alm-p1)" />
+            <text x="22" y="55" fontSize="8.5" fill="var(--text-primary)">P1 Trip/ESD</text>
+            <polygon points="119,48 123,56 115,56" fill="var(--alm-p2)" />
+            <text x="128" y="55" fontSize="8.5" fill="var(--text-primary)">P2 Pre-Trip</text>
 
-          <text x="12" y="196" fontSize="9.5" fontWeight="700" fill="var(--text-secondary)">Process Streams</text>
-          <line x1="12" y1="208" x2="36" y2="208" stroke="var(--pipe-gas)" strokeWidth="4" />
-          <text x="44" y="211" fontSize="9.5" fill="var(--text-primary)">Natural Gas (HP / Sales)</text>
-          <line x1="12" y1="225" x2="36" y2="225" stroke="var(--pipe-cond)" strokeWidth="4" />
-          <text x="44" y="228" fontSize="9.5" fill="var(--text-primary)">Hydrocarbon Condensate</text>
-          <line x1="12" y1="242" x2="36" y2="242" stroke="var(--pipe-water)" strokeWidth="4" />
-          <text x="44" y="245" fontSize="9.5" fill="var(--text-primary)">Produced Water</text>
-          <line x1="12" y1="259" x2="36" y2="259" stroke="var(--pipe-flare)" strokeWidth="2.5" strokeDasharray="5 3" />
-          <text x="44" y="262" fontSize="9.5" fill="var(--text-primary)">Closed Flare / Blowdown Header</text>
+            <polygon points="14,63 18,67 14,71 10,67" fill="var(--alm-p3)" />
+            <text x="22" y="70" fontSize="8.5" fill="var(--text-primary)">P3 Deviation</text>
+            <circle cx="119" cy="67" r="4" fill="var(--alm-p4)" />
+            <text x="128" y="70" fontSize="8.5" fill="var(--text-primary)">P4 MOS Bypass</text>
 
-          <line x1="12" y1="278" x2="240" y2="278" stroke="var(--border-subtle)" />
-          <text x="12" y="296" fontSize="9.5" fontWeight="700" fill="var(--text-secondary)">Interactive Controls</text>
-          <text x="12" y="313" fontSize="9.2" fill="var(--text-muted)">• Click any Valve, Pump, Vessel, or</text>
-          <text x="18" y="326" fontSize="9.2" fill="var(--text-muted)">MAI bar to open its Level 3 Faceplate.</text>
-          <text x="12" y="342" fontSize="9.2" fill="var(--text-muted)">• Click any SIS badge (PSH/LSL/etc.)</text>
-          <text x="18" y="355" fontSize="9.2" fill="var(--text-muted)">to inspect or toggle MOS Bypass.</text>
-        </g>
+            <line x1="10" y1="80" x2="240" y2="80" stroke="var(--border-subtle)" />
+
+            {/* Process Streams */}
+            <line x1="10" y1="92" x2="28" y2="92" stroke="var(--pipe-gas)" strokeWidth="3.5" />
+            <text x="33" y="95" fontSize="8.5" fill="var(--text-primary)">Natural Gas</text>
+            <line x1="115" y1="92" x2="133" y2="92" stroke="var(--pipe-cond)" strokeWidth="3.5" />
+            <text x="138" y="95" fontSize="8.5" fill="var(--text-primary)">Condensate</text>
+
+            <line x1="10" y1="108" x2="28" y2="108" stroke="var(--pipe-water)" strokeWidth="3.5" />
+            <text x="33" y="111" fontSize="8.5" fill="var(--text-primary)">Prod. Water</text>
+            <line x1="115" y1="108" x2="133" y2="108" stroke="var(--pipe-flare)" strokeWidth="2.2" strokeDasharray="4 2" />
+            <text x="138" y="111" fontSize="8.5" fill="var(--text-primary)">Flare / BDV</text>
+
+            <line x1="10" y1="122" x2="240" y2="122" stroke="var(--border-subtle)" />
+            <text x="10" y="136" fontSize="8.2" fill="var(--text-muted)">Tap any Valve, Vessel, MAI, or Tank</text>
+            <text x="10" y="148" fontSize="8.2" fill="var(--text-muted)">for Faceplate · Tap PSH/LSL for MOS.</text>
+            <text x="10" y="162" fontSize="8" fill="var(--text-secondary)" className="mono">Use Fit / 1.45× / 2× above to zoom</text>
+          </g>
+        )}
       </svg>
     </div>
   );

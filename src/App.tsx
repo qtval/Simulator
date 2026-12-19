@@ -53,6 +53,9 @@ export const App: React.FC = () => {
   const [isCompactViewport, setIsCompactViewport] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth <= 1024 || window.innerHeight <= 540 : false
   );
+  const [showLegend, setShowLegend] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? !(window.innerWidth <= 1024 || window.innerHeight <= 540) : true
+  );
   const [armedEsd, setArmedEsd] = useState<1 | 2 | null>(null);
 
   useEffect(() => {
@@ -306,18 +309,28 @@ export const App: React.FC = () => {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
           {tab === 'hmi' && (
-            <div className="zoom-inline" aria-label="Schematic Zoom Controls">
-              {([1, 1.45, 2] as const).map((z) => (
-                <button
-                  key={z}
-                  className={`btn mono ${zoom === z ? 'active' : ''}`}
-                  onClick={() => setZoom(z)}
-                  title="Zoom P&ID Schematic"
-                >
-                  {z === 1 ? 'Fit' : `${z}×`}
-                </button>
-              ))}
-            </div>
+            <>
+              <button
+                className={`btn ${showLegend ? 'active' : ''}`}
+                onClick={() => setShowLegend((v) => !v)}
+                style={{ padding: '2px 7px', fontSize: 10 }}
+                title="Show / Hide ISA-101 Legend"
+              >
+                Legend
+              </button>
+              <div className="zoom-inline" aria-label="Schematic Zoom Controls">
+                {([1, 1.45, 2] as const).map((z) => (
+                  <button
+                    key={z}
+                    className={`btn mono ${zoom === z ? 'active' : ''}`}
+                    onClick={() => setZoom(z)}
+                    title="Zoom P&ID Schematic"
+                  >
+                    {z === 1 ? 'Fit' : `${z}×`}
+                  </button>
+                ))}
+              </div>
+            </>
           )}
           {(tab === 'hmi' || tab === 'safe') && (
             <button
@@ -336,7 +349,7 @@ export const App: React.FC = () => {
       {/* ================= MAIN WORKSPACE + SLIDE-OUT FACEPLATE ================= */}
       <div className="hmi-workspace">
         <main className="hmi-main">
-          {tab === 'hmi' && <ProcessGraphic state={state} selected={selected} zoom={zoom} onSelect={handleSelectItem} />}
+          {tab === 'hmi' && <ProcessGraphic state={state} selected={selected} zoom={zoom} showLegend={showLegend} onSelect={handleSelectItem} />}
           {tab === 'safe' && <SafeChartMatrix state={state} onSelect={handleSelectItem} />}
           {tab === 'trends' && (
             <TrendsAndAlarms
