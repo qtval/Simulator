@@ -56,7 +56,12 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
             <div style={{ fontWeight: 800, fontSize: 12.5 }}>LEVEL 3 INSPECTOR</div>
             <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Click any tag on the P&amp;ID</div>
           </div>
-          <Sliders size={16} color="var(--text-secondary)" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Sliders size={15} color="var(--text-secondary)" />
+            <button className="btn mobile-inspector-btn" onClick={onClose} aria-label="Close inspector">
+              <X size={13} />
+            </button>
+          </div>
         </div>
         <div className="drawer-body">
           <div className="fp-card">

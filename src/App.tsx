@@ -11,9 +11,12 @@ import {
   Play,
   RotateCcw,
   ShieldCheck,
+  Sliders,
+  Smartphone,
   Sun,
   Table2,
   Wrench,
+  X,
 } from 'lucide-react';
 import { FaceplateDrawer } from './components/FaceplateDrawer';
 import { FaultTrainer } from './components/FaultTrainer';
@@ -44,7 +47,31 @@ export const App: React.FC = () => {
   const [tab, setTab] = useState<ActiveTab>('hmi');
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [selected, setSelected] = useState<SelectableItem | null>(null);
+  const [zoom, setZoom] = useState<1 | 1.45 | 2>(1);
+  const [drawerOpenMobile, setDrawerOpenMobile] = useState(false);
+  const [dismissRotateHint, setDismissRotateHint] = useState(false);
+  const [isCompactViewport, setIsCompactViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 1024 || window.innerHeight <= 540 : false
+  );
   const [armedEsd, setArmedEsd] = useState<1 | 2 | null>(null);
+
+  useEffect(() => {
+    const checkViewport = () => {
+      setIsCompactViewport(window.innerWidth <= 1024 || window.innerHeight <= 540);
+    };
+    window.addEventListener('resize', checkViewport);
+    return () => window.removeEventListener('resize', checkViewport);
+  }, []);
+
+  const handleSelectItem = (item: SelectableItem) => {
+    setSelected(item);
+    setDrawerOpenMobile(true);
+  };
+
+  const handleCloseDrawer = () => {
+    setSelected(null);
+    setDrawerOpenMobile(false);
+  };
 
   // Sync ISA-101 theme attribute
   useEffect(() => {
@@ -99,7 +126,7 @@ export const App: React.FC = () => {
       return s;
     });
     setTab('hmi');
-    setSelected(mode === 'blowby' ? { kind: 'vessel', tag: 'V-201' } : { kind: 'vessel', tag: 'V-101' });
+    handleSelectItem(mode === 'blowby' ? { kind: 'vessel', tag: 'V-201' } : { kind: 'vessel', tag: 'V-101' });
   };
 
   const handleRestoreNormal = () => {
@@ -109,6 +136,18 @@ export const App: React.FC = () => {
 
   return (
     <div className="hmi-shell">
+      {/* Portrait Phone Rotate Hint (only shown on narrow portrait phones) */}
+      {!dismissRotateHint && (
+        <div className="rotate-hint">
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Smartphone size={14} /> Rotate phone horizontally for full-screen HMI P&amp;ID view
+          </span>
+          <button className="btn" onClick={() => setDismissRotateHint(true)} style={{ padding: '2px 5px' }}>
+            <X size={12} />
+          </button>
+        </div>
+      )}
+
       {/* ================= TOP ISA-101 HEADER BAR ================= */}
       <header className="hmi-topbar">
         <div className="brand-block">
@@ -125,17 +164,17 @@ export const App: React.FC = () => {
             <span className="kpi-lbl">Sales Gas</span>
             <span className="kpi-val mono">{state.pv.gasExportMmscfd.toFixed(1)} <small>MMSCFD</small></span>
           </div>
-          <div className="kpi-pill" style={{ cursor: 'pointer' }} onClick={() => { setTab('hmi'); setSelected({ kind: 'vessel', tag: 'T-201' }); }}>
+          <div className="kpi-pill" style={{ cursor: 'pointer' }} onClick={() => { setTab('hmi'); handleSelectItem({ kind: 'vessel', tag: 'T-201' }); }}>
             <span className="kpi-lbl">T-201 Tank</span>
             <span className="kpi-val mono">
               {state.pv.t201Level.toFixed(0)}% <small>{state.pv.condExportBpd > 50 ? `${state.pv.condExportBpd.toFixed(0)} BPD` : 'FILL'}</small>
             </span>
           </div>
-          <div className="kpi-pill">
+          <div className="kpi-pill kpi-secondary">
             <span className="kpi-lbl">Prod Water</span>
             <span className="kpi-val mono">{state.pv.waterExportBwpd.toFixed(0)} <small>BWPD</small></span>
           </div>
-          <div className={`kpi-pill ${state.pv.flareRateMmscfd > 5 || liftingPsvCount > 0 ? 'alert' : ''}`}>
+          <div className={`kpi-pill kpi-secondary ${state.pv.flareRateMmscfd > 5 || liftingPsvCount > 0 ? 'alert' : ''}`}>
             <span className="kpi-lbl">Flare Rate</span>
             <span className="kpi-val mono">{state.pv.flareRateMmscfd.toFixed(1)} <small>MMSCFD</small></span>
           </div>
@@ -155,7 +194,7 @@ export const App: React.FC = () => {
             onClick={() => setState((p) => ({ ...p, paused: !p.paused }))}
           >
             {state.paused ? <Play size={13} /> : <Pause size={13} />}
-            {state.paused ? 'Resume' : 'Pause'}
+            <span className="btn-lbl-compact">{state.paused ? 'Resume' : 'Pause'}</span>
           </button>
 
           <button
@@ -174,11 +213,11 @@ export const App: React.FC = () => {
             onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
           >
             {theme === 'dark' ? <Sun size={13} /> : <Moon size={13} />}
-            {theme === 'dark' ? 'Daylight' : 'Dark'}
+            <span className="btn-lbl-compact">{theme === 'dark' ? 'Daylight' : 'Dark'}</span>
           </button>
 
           <button className="btn btn-reset" onClick={() => setState((p) => resetSisLatches(p))} title="Reset Cleared SIS Trip Latches (BSEE P-101)">
-            <RotateCcw size={13} /> SIS Reset
+            <RotateCcw size={13} /> <span className="btn-lbl-compact">SIS </span>Reset
           </button>
 
           <button
@@ -265,16 +304,40 @@ export const App: React.FC = () => {
           </button>
         </div>
 
-        <div className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-          V-101: {state.pv.v101Pressure.toFixed(0)} psig · V-201: {state.pv.v201Pressure.toFixed(0)} psig · V-301: {state.pv.v301Pressure.toFixed(0)} psig · OIW: {state.pv.v301OiwPpm.toFixed(0)} mg/L
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+          {tab === 'hmi' && (
+            <div className="zoom-inline" aria-label="Schematic Zoom Controls">
+              {([1, 1.45, 2] as const).map((z) => (
+                <button
+                  key={z}
+                  className={`btn mono ${zoom === z ? 'active' : ''}`}
+                  onClick={() => setZoom(z)}
+                  title="Zoom P&ID Schematic"
+                >
+                  {z === 1 ? 'Fit' : `${z}×`}
+                </button>
+              ))}
+            </div>
+          )}
+          {(tab === 'hmi' || tab === 'safe') && (
+            <button
+              className={`btn mobile-inspector-btn ${drawerOpenMobile ? 'active' : ''}`}
+              onClick={() => setDrawerOpenMobile((v) => !v)}
+            >
+              <Sliders size={12} /> Inspector
+            </button>
+          )}
+          <div className="mono nav-status-strip" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+            V-101: {state.pv.v101Pressure.toFixed(0)} psig · V-201: {state.pv.v201Pressure.toFixed(0)} psig · T-201: {state.pv.t201Level.toFixed(0)}% · V-301: {state.pv.v301Pressure.toFixed(0)} psig
+          </div>
         </div>
       </nav>
 
       {/* ================= MAIN WORKSPACE + SLIDE-OUT FACEPLATE ================= */}
       <div className="hmi-workspace">
         <main className="hmi-main">
-          {tab === 'hmi' && <ProcessGraphic state={state} selected={selected} onSelect={setSelected} />}
-          {tab === 'safe' && <SafeChartMatrix state={state} onSelect={setSelected} />}
+          {tab === 'hmi' && <ProcessGraphic state={state} selected={selected} zoom={zoom} onSelect={handleSelectItem} />}
+          {tab === 'safe' && <SafeChartMatrix state={state} onSelect={handleSelectItem} />}
           {tab === 'trends' && (
             <TrendsAndAlarms
               state={state}
@@ -292,20 +355,23 @@ export const App: React.FC = () => {
           )}
         </main>
 
-        {/* Persistent ISA-101 Level 3 Faceplate Panel on HMI & SAFE Matrix Views */}
-        {(tab === 'hmi' || tab === 'safe') && (
-          <FaceplateDrawer
-            state={state}
-            selected={selected}
-            onClose={() => setSelected(null)}
-            onSelect={setSelected}
-            onCommandValve={(tag: ValveTag, cmd: 'OPEN' | 'CLOSED') => setState((p) => commandValve(p, tag, cmd))}
-            onCommandRotating={(tag: RotatingTag, start: boolean) => setState((p) => commandRotating(p, tag, start))}
-            onUpdateController={(tag: ControllerTag, patch) => setState((p) => updateController(p, tag, patch))}
-            onToggleBypass={(tag: SensorTag) => setState((p) => toggleSensorBypass(p, tag))}
-            onToggleTankAutoSales={() => setState((p) => toggleTankAutoSales(p))}
-            onResetSis={() => setState((p) => resetSisLatches(p))}
-          />
+        {/* Desktop: persistent right drawer. Compact / Landscape Phone: slide-over overlay drawer on tap! */}
+        {(tab === 'hmi' || tab === 'safe') && (!isCompactViewport || drawerOpenMobile) && (
+          <>
+            {isCompactViewport && <div className="drawer-backdrop" onClick={handleCloseDrawer} />}
+            <FaceplateDrawer
+              state={state}
+              selected={selected}
+              onClose={handleCloseDrawer}
+              onSelect={handleSelectItem}
+              onCommandValve={(tag: ValveTag, cmd: 'OPEN' | 'CLOSED') => setState((p) => commandValve(p, tag, cmd))}
+              onCommandRotating={(tag: RotatingTag, start: boolean) => setState((p) => commandRotating(p, tag, start))}
+              onUpdateController={(tag: ControllerTag, patch) => setState((p) => updateController(p, tag, patch))}
+              onToggleBypass={(tag: SensorTag) => setState((p) => toggleSensorBypass(p, tag))}
+              onToggleTankAutoSales={() => setState((p) => toggleTankAutoSales(p))}
+              onResetSis={() => setState((p) => resetSisLatches(p))}
+            />
+          </>
         )}
       </div>
     </div>

@@ -142,7 +142,10 @@ body,
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   width: 100vw;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 .hmi-topbar {
@@ -434,6 +437,7 @@ body,
 
 /* --- SVG PROCESS GRAPHIC --- */
 .graphic-wrap {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -441,6 +445,24 @@ body,
   justify-content: center;
   padding: 6px;
   background: var(--svg-bg);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.graphic-wrap.zoomed {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.zoom-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.zoom-inline .btn {
+  padding: 2px 6px;
+  font-size: 10px;
 }
 
 .process-svg {
@@ -448,6 +470,12 @@ body,
   height: 100%;
   max-height: 100%;
   user-select: none;
+  flex-shrink: 0;
+}
+
+.graphic-wrap.zoomed .process-svg {
+  max-height: none;
+  height: auto;
 }
 
 .svg-clickable {
@@ -743,4 +771,157 @@ body,
 .sensor-btn.bypassed {
   border-color: var(--alm-p4);
   background: var(--alm-p4-bg);
+}
+
+/* --- RESPONSIVE: OVERLAY DRAWER & HORIZONTAL PHONE OPTIMIZATION --- */
+.drawer-backdrop {
+  display: none;
+}
+
+.rotate-hint {
+  display: none;
+}
+
+.mobile-inspector-btn {
+  display: none;
+}
+
+@media (max-width: 1024px), (max-height: 540px) {
+  .mobile-inspector-btn {
+    display: inline-flex;
+  }
+
+  .hmi-workspace {
+    position: relative;
+  }
+
+  .drawer-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 25;
+  }
+
+  .hmi-drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(315px, 84vw);
+    z-index: 30;
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.5);
+  }
+
+  .hmi-topbar {
+    padding: 3px 8px;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .brand-sub,
+  .brand-title,
+  .kpi-secondary,
+  .btn-lbl-compact,
+  .nav-status-strip {
+    display: none;
+  }
+
+  .brand-title {
+    font-size: 11px;
+  }
+
+  .brand-badge {
+    padding: 2px 5px;
+    font-size: 9.5px;
+  }
+
+  .kpi-pill {
+    padding: 2px 6px;
+    min-width: auto;
+  }
+
+  .kpi-pill .kpi-lbl {
+    font-size: 8px;
+  }
+
+  .kpi-pill .kpi-val {
+    font-size: 10.5px;
+  }
+
+  .btn {
+    padding: 3px 7px;
+    font-size: 10.5px;
+    gap: 4px;
+  }
+
+  .alarm-banner {
+    padding: 2px 8px;
+    min-height: 24px;
+    gap: 6px;
+  }
+
+  .alarm-chip {
+    font-size: 10px;
+    padding: 1px 6px;
+    max-width: 240px;
+  }
+
+  .alarm-ok {
+    font-size: 10.5px;
+  }
+
+  .hmi-nav {
+    padding: 0 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nav-tab {
+    padding: 4px 9px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .graphic-wrap {
+    padding: 2px;
+  }
+
+  .zoom-bar {
+    bottom: 6px;
+    left: 8px;
+  }
+
+  .trends-grid {
+    grid-template-columns: 1fr;
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .fault-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .matrix-container {
+    padding: 8px;
+  }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .rotate-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px;
+    background: var(--alm-p4-bg);
+    border-bottom: 1px solid var(--alm-p4);
+    color: var(--text-primary);
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
 }

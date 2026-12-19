@@ -4,6 +4,7 @@ import { ControllerTag, PsvTag, SelectableItem, SensorTag, SimState, ValveTag } 
 interface ProcessGraphicProps {
   state: SimState;
   selected: SelectableItem | null;
+  zoom: 1 | 1.45 | 2;
   onSelect: (item: SelectableItem) => void;
 }
 
@@ -257,7 +258,7 @@ const SensorPill: React.FC<{
   );
 };
 
-export const ProcessGraphic: React.FC<ProcessGraphicProps> = ({ state, selected, onSelect }) => {
+export const ProcessGraphic: React.FC<ProcessGraphicProps> = ({ state, selected, zoom, onSelect }) => {
   const { pv, valves, rotating, controllers, sensors } = state;
 
   const isSelected = (kind: SelectableItem['kind'], tag: string) =>
@@ -288,8 +289,13 @@ export const ProcessGraphic: React.FC<ProcessGraphicProps> = ({ state, selected,
   const flameScale = Math.min(2.6, 0.55 + Math.log10(1 + pv.flareRateMmscfd * 2.5) * 0.9);
 
   return (
-    <div className="graphic-wrap">
-      <svg viewBox="0 0 1440 750" className="process-svg" preserveAspectRatio="xMidYMid meet">
+    <div className={`graphic-wrap ${zoom > 1 ? 'zoomed' : ''}`}>
+      <svg
+        viewBox="0 0 1440 750"
+        className="process-svg"
+        preserveAspectRatio="xMidYMid meet"
+        style={zoom > 1 ? { width: `${zoom * 100}%`, minWidth: `${Math.round(zoom * 980)}px` } : undefined}
+      >
         <defs>
           <pattern id="hmiGrid" width="30" height="30" patternUnits="userSpaceOnUse">
             <path d="M 30 0 L 0 0 0 30" fill="none" stroke="var(--svg-grid)" strokeWidth="0.6" />
