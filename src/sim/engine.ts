@@ -583,7 +583,7 @@ export function stepSimulation(state: SimState, rawDt: number): SimState {
       ? 375
       : 280 * (0.72 + 0.28 * fcv201Open)
     : 12;
-  pv.p201DischP += (targetP201P - pv.p201DischP) * dt * 0.65;
+  pv.p201DischP += (targetP201P - pv.p201DischP) * dt * 2.4;
   const psv202Lifting = pv.p201DischP >= psvs['PSV-202'].setPressure - 3;
   psvs['PSV-202'] = { ...psvs['PSV-202'], lifting: psv202Lifting, reliefRate: psv202Lifting ? 2 : 0 };
 
@@ -704,7 +704,7 @@ export function stepSimulation(state: SimState, rawDt: number): SimState {
   const sensorInhibited = (tag: SensorTag): boolean => {
     if (tag === 'PSL-101' && (bdv101 > 0.05 || latchedCauses['ESD-002'] || latchedCauses['TSE-401'])) return true;
     if ((tag === 'PSL-104' || tag === 'PSL-105') && (!rotating['K-101'].running || rotating['K-101'].speedPct < 80)) return true;
-    if (tag === 'PSL-202' && (!rotating['P-201'].running || rotating['P-201'].speedPct < 80)) return true;
+    if (tag === 'PSL-202' && (!rotating['P-201'].running || rotating['P-201'].speedPct < 99)) return true;
     if (tag === 'PSL-302' && (!rotating['P-301'].running || rotating['P-301'].speedPct < 80)) return true;
     return false;
   };
