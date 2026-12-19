@@ -47,7 +47,6 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
   if (!selected) {
     // Default overview quick-inspect panel when nothing is selected
     const activeTrips = CAUSE_EFFECT_MATRIX.filter((r) => state.latchedCauses[r.causeId]);
-    const bypassedSensors = (Object.keys(state.sensors) as SensorTag[]).filter((t) => state.sensors[t].bypassed);
 
     return (
       <aside className="hmi-drawer">
@@ -84,24 +83,6 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
                   <RotateCcw size={13} /> Reset Cleared SIS Latches (BSEE P-101)
                 </button>
               </>
-            )}
-          </div>
-
-          <div className="fp-card">
-            <div className="fp-row">
-              <span style={{ fontWeight: 700 }}>Active MOS Bypasses</span>
-              <span className={`status-pill ${bypassedSensors.length > 0 ? 'bypass' : ''}`}>{bypassedSensors.length}</span>
-            </div>
-            {bypassedSensors.length === 0 ? (
-              <div className="fp-label">No sensors bypassed. Click any PSH/LSL/etc. pill on the schematic to test Two-Barrier MOS bypasses.</div>
-            ) : (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                {bypassedSensors.map((tag) => (
-                  <button key={tag} className="btn" style={{ borderColor: 'var(--alm-p4)', color: 'var(--alm-p4)' }} onClick={() => onSelect({ kind: 'sensor', tag })}>
-                    {tag} (MOS)
-                  </button>
-                ))}
-              </div>
             )}
           </div>
 

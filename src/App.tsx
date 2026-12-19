@@ -10,6 +10,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  ShieldAlert,
   ShieldCheck,
   Sliders,
   Smartphone,
@@ -103,6 +104,24 @@ export const App: React.FC = () => {
   const unackedCount = state.alarms.filter((a) => !a.acked).length;
   const activeFaultCount = Object.values(state.faults).filter(Boolean).length;
   const liftingPsvCount = Object.values(state.psvs).filter((p) => p.lifting).length;
+  const allSensorTags = Object.keys(state.sensors) as SensorTag[];
+  const activeBypassTags = allSensorTags.filter((t) => state.sensors[t].bypassed);
+  const orderedMosTags = [
+    ...activeBypassTags,
+    ...allSensorTags.filter((t) => !state.sensors[t].bypassed),
+  ];
+
+  const handleClearAllBypasses = () => {
+    setState((prev) => {
+      let next = prev;
+      for (const tag of Object.keys(prev.sensors) as SensorTag[]) {
+        if (next.sensors[tag].bypassed) {
+          next = toggleSensorBypass(next, tag);
+        }
+      }
+      return next;
+    });
+  };
 
   const handleEsdClick = (level: 1 | 2) => {
     if (armedEsd === level) {
@@ -285,6 +304,39 @@ export const App: React.FC = () => {
             Restore Plant
           </button>
         </div>
+      </div>
+
+      {/* ================= TOP MOS BYPASS BANNER (All SIS Bypasses + Active State) ================= */}
+      <div className="mos-banner">
+        <span className={`mos-banner-label mono ${activeBypassTags.length > 0 ? 'has-active' : ''}`}>
+          <ShieldAlert size={13} />
+          MOS ({activeBypassTags.length}/{allSensorTags.length})
+        </span>
+        <div className="mos-strip" title="Click any SIS sensor to toggle its Maintenance Override (MOS) bypass">
+          {orderedMosTags.map((tag) => {
+            const s = state.sensors[tag];
+            return (
+              <button
+                key={tag}
+                className={`mos-chip mono ${s.bypassed ? 'active' : s.latched ? 'tripped' : ''}`}
+                onClick={() => setState((p) => toggleSensorBypass(p, tag))}
+                title={`${s.tag} (${s.label}): ${s.bypassed ? 'BYPASSED — Click to restore' : 'Normal — Click to enable MOS bypass'}`}
+              >
+                {s.bypassed ? '● ' : ''}
+                {tag}
+              </button>
+            );
+          })}
+        </div>
+        {activeBypassTags.length > 0 && (
+          <button
+            className="btn"
+            onClick={handleClearAllBypasses}
+            style={{ padding: '1px 7px', fontSize: 10, borderColor: 'var(--alm-p4)', color: 'var(--alm-p4)', flexShrink: 0 }}
+          >
+            Clear MOS
+          </button>
+        )}
       </div>
 
       {/* ================= ISA-101 4-LEVEL NAVIGATION TABS ================= */}

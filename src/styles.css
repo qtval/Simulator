@@ -364,6 +364,78 @@ body,
   gap: 6px;
 }
 
+/* --- TOP MOS BYPASS BANNER --- */
+.mos-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  min-height: 28px;
+  flex-shrink: 0;
+}
+
+.mos-banner-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mos-banner-label.has-active {
+  color: var(--alm-p4);
+}
+
+.mos-strip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  flex: 1;
+  scrollbar-width: thin;
+  padding: 1px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mos-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+}
+
+.mos-chip:hover {
+  border-color: var(--text-secondary);
+  color: var(--text-primary);
+}
+
+.mos-chip.active {
+  background: var(--alm-p4-bg);
+  border-color: var(--alm-p4);
+  color: var(--alm-p4);
+  font-weight: 800;
+}
+
+.mos-chip.tripped {
+  border-color: var(--alm-p1);
+  color: var(--alm-p1);
+}
+
 /* --- NAVIGATION TABS --- */
 .hmi-nav {
   display: flex;
@@ -859,6 +931,12 @@ body,
   .alarm-banner {
     padding: 2px 8px;
     min-height: 24px;
+    gap: 6px;
+  }
+
+  .mos-banner {
+    padding: 2px 8px;
+    min-height: 23px;
     gap: 6px;
   }
 
